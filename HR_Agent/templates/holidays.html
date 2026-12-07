@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Holidays</h1>
+<div class="card" style="max-width:500px;">
+  <form method="POST">
+    <div class="row">
+      <div class="field"><label>Date</label><input type="date" name="holiday_date" required></div>
+      <div class="field"><label>Name</label><input name="name" placeholder="e.g. Eid"></div>
+    </div>
+    <button class="btn" type="submit">Add Holiday</button>
+  </form>
+</div>
+<div class="card">
+  <table>
+    <tr><th>Date</th><th>Name</th></tr>
+    {% for h in holidays %}
+    <tr><td>{{ h['holiday_date'] }}</td><td>{{ h['name'] }}</td></tr>
+    {% else %}
+    <tr><td colspan="2" class="muted">Koi holiday add nahi hui.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}HR Agent{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if cur_user %}
+<div class="topbar">
+  <div class="brand">🧾 HR Agent <span class="sub">{% if cur_company %}— {{ cur_company['name'] }}{% endif %}</span></div>
+  <div class="user-pill">
+    {{ cur_user['full_name'] or cur_user['username'] }}
+    {% if cur_user['role'] == 'superadmin' %}<span class="muted">(Super Admin)</span>{% endif %}
+    <a href="{{ url_for('logout') }}">Logout</a>
+  </div>
+</div>
+{% if cur_company %}
+<div class="nav">
+  <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint=='dashboard' }}">Dashboard</a>
+  <a href="{{ url_for('employees') }}" class="{{ 'active' if request.endpoint in ['employees','employee_new','employee_edit'] }}">Employees</a>
+  <a href="{{ url_for('attendance') }}" class="{{ 'active' if request.endpoint in ['attendance','attendance_import'] }}">Attendance</a>
+  <a href="{{ url_for('loans') }}" class="{{ 'active' if request.endpoint=='loans' }}">Loans / Advance</a>
+  <a href="{{ url_for('payroll') }}" class="{{ 'active' if request.endpoint in ['payroll','payroll_detail'] }}">Payroll</a>
+  <a href="{{ url_for('holidays') }}" class="{{ 'active' if request.endpoint=='holidays' }}">Holidays</a>
+  {% if cur_user['role'] == 'superadmin' %}
+  <a href="{{ url_for('companies') }}" class="{{ 'active' if request.endpoint in ['companies','company_users'] }}">Companies</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endif %}
+<div class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, msg in messages %}
+      <div class="flash {{ category }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</div>
+</body>
+</html>

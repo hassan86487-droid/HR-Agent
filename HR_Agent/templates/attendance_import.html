@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Import Punch Machine Attendance</h1>
+<div class="card" style="max-width:650px;">
+  <h2>1. Upload File</h2>
+  <p class="muted">Apni punch machine (ZKTeco ya milti-julti) ki software se monthly/daily attendance Excel ya CSV export karo aur yahan upload karo. System khud detect kar lega Emp ID aur Date/Time columns, jo bhi header names ho.</p>
+  <form method="POST" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".xlsx,.xls,.csv" required>
+    <button class="btn" style="margin-top:10px;" type="submit">Upload & Import Punches</button>
+  </form>
+</div>
+
+<div class="card" style="max-width:650px;">
+  <h2>2. Calculate Attendance for a Month</h2>
+  <p class="muted">Punches import hone ke baad, is month ke liye Present / Late / Absent automatically calculate karne ke liye yahan click karo. Dobara chalana safe hai (purani values update ho jayengi, manual leave chhoti rahegi).</p>
+  <form method="POST" action="{{ url_for('attendance_calculate') }}">
+    <div class="row">
+      <div class="field"><label>Month</label>
+        <select name="month">
+          {% for m in range(1,13) %}<option value="{{ m }}" {{ 'selected' if m==now_month|default(0) }}>{{ m }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field"><label>Year</label><input type="number" name="year" value="{{ now_year|default(2026) }}"></div>
+    </div>
+    <button class="btn" type="submit">⚙️ Calculate Attendance</button>
+  </form>
+</div>
+<a class="link" href="{{ url_for('attendance') }}">&larr; View Attendance Sheet</a>
+{% endblock %}

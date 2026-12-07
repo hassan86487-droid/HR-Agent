@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Companies</h1>
+<div class="card">
+  <h2>Nai Company Add Karo</h2>
+  <form method="POST">
+    <div class="row">
+      <div class="field"><label>Company Name</label><input name="name" required></div>
+      <div class="field"><label>Shift Start</label><input type="time" name="shift_start" value="09:00"></div>
+      <div class="field"><label>Shift End</label><input type="time" name="shift_end" value="18:00"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Grace Minutes (late marking)</label><input type="number" name="grace_minutes" value="15"></div>
+      <div class="field"><label>Weekly Off</label>
+        <select name="weekly_off">
+          {% for w in weekdays %}<option value="{{ w }}" {{ 'selected' if w=='Sunday' }}>{{ w }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <button class="btn" type="submit">Add Company</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Sari Companies</h2>
+  <table>
+    <tr><th>Name</th><th>Shift</th><th>Weekly Off</th><th></th></tr>
+    {% for c in companies %}
+    <tr>
+      <td>{{ c['name'] }}</td>
+      <td>{{ c['shift_start'] }} - {{ c['shift_end'] }}</td>
+      <td>{{ c['weekly_off'] }}</td>
+      <td>
+        <a class="btn small secondary" href="{{ url_for('switch_company', company_id=c['id']) }}">Open</a>
+        <a class="btn small secondary" href="{{ url_for('company_users', cid=c['id']) }}">Users</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

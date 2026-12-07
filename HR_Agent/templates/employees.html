@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Employees</h1>
+<div class="toolbar">
+  <form method="GET" style="display:flex;gap:8px;">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search by name/code...">
+    <button class="btn secondary" type="submit">Search</button>
+  </form>
+  <div style="display:flex;gap:8px;">
+    <a class="btn" href="{{ url_for('employee_new') }}">+ New Employee</a>
+    <button class="btn secondary" type="button" onclick="document.getElementById('impbox').style.display='block'">📥 Bulk Import</button>
+  </div>
+</div>
+
+<div class="card" id="impbox" style="display:none;">
+  <h2>Bulk Import Employees (Excel/CSV)</h2>
+  <p class="muted">File me columns hone chahiye: Emp Code, Name — plus optional: Designation, Department, Phone, Basic Salary, Join Date.</p>
+  <form method="POST" action="{{ url_for('employees_import') }}" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".xlsx,.xls,.csv" required>
+    <button class="btn" style="margin-top:10px;" type="submit">Import</button>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <tr><th>Emp Code</th><th>Name</th><th>Designation</th><th>Department</th><th>Basic Salary</th><th>Status</th><th></th></tr>
+    {% for e in employees %}
+    <tr>
+      <td>{{ e['emp_code'] }}</td>
+      <td>{{ e['name'] }}</td>
+      <td>{{ e['designation'] }}</td>
+      <td>{{ e['department'] }}</td>
+      <td>{{ "%.0f"|format(e['basic_salary']) }}</td>
+      <td><span class="badge {{ e['status'] }}">{{ e['status'] }}</span></td>
+      <td><a class="btn small secondary" href="{{ url_for('employee_edit', eid=e['id']) }}">Edit</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="muted">Koi employee nahi mila.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

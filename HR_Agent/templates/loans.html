@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Loans / Advances</h1>
+<div class="card" style="max-width:650px;">
+  <h2>Naya Loan / Advance Add Karo</h2>
+  <form method="POST">
+    <div class="row">
+      <div class="field">
+        <label>Employee</label>
+        <select name="employee_id" required>
+          {% for e in employees %}<option value="{{ e['id'] }}">{{ e['emp_code'] }} — {{ e['name'] }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Type</label>
+        <select name="loan_type">
+          <option value="advance">Advance</option>
+          <option value="loan">Loan</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Total Amount (Rs)</label><input type="number" step="0.01" name="amount" required></div>
+      <div class="field"><label>Monthly Installment (Rs)</label><input type="number" step="0.01" name="monthly_installment" required></div>
+      <div class="field"><label>Start Date</label><input type="date" name="start_date"></div>
+    </div>
+    <div class="field"><label>Notes</label><input name="notes"></div>
+    <button class="btn" type="submit">Add</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Sab Loans / Advances</h2>
+  <table>
+    <tr><th>Emp Code</th><th>Name</th><th>Type</th><th>Amount</th><th>Monthly</th><th>Remaining</th><th>Status</th><th></th></tr>
+    {% for l in loans %}
+    <tr>
+      <td>{{ l['emp_code'] }}</td>
+      <td>{{ l['name'] }}</td>
+      <td>{{ l['loan_type'] }}</td>
+      <td>{{ "%.0f"|format(l['amount']) }}</td>
+      <td>{{ "%.0f"|format(l['monthly_installment']) }}</td>
+      <td>{{ "%.0f"|format(l['remaining_balance']) }}</td>
+      <td><span class="badge {{ l['status'] }}">{{ l['status'] }}</span></td>
+      <td>
+        {% if l['status']=='active' %}
+        <form method="POST" action="{{ url_for('close_loan', loan_id=l['id']) }}">
+          <button class="btn small secondary" type="submit">Close</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="muted">Koi loan/advance record nahi.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

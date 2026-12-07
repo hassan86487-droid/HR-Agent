@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+
+{% if cur_user['role'] == 'superadmin' and companies is not none %}
+<div class="card">
+  <h2>Companies</h2>
+  {% if not companies %}
+    <p class="muted">Abhi koi company nahi hai. <a class="link" href="{{ url_for('companies') }}">Pehli company banao</a>.</p>
+  {% else %}
+  <div class="company-list">
+    {% for c in companies %}
+      <a href="{{ url_for('switch_company', company_id=c['id']) }}">➡️ {{ c['name'] }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <a class="btn secondary small" style="margin-top:10px;" href="{{ url_for('companies') }}">+ Nai company add karo</a>
+</div>
+{% endif %}
+
+{% if stats %}
+<div class="grid cols-4">
+  <div class="stat"><div class="num">{{ stats.emp_count }}</div><div class="label">Active Employees</div></div>
+  <div class="stat"><div class="num">{{ stats.present_today }}</div><div class="label">Present Today</div></div>
+  <div class="stat"><div class="num">{{ stats.absent_today }}</div><div class="label">Absent Today</div></div>
+  <div class="stat"><div class="num">{{ stats.loan_count }}</div><div class="label">Active Loans (Rs {{ "%.0f"|format(stats.loan_balance) }})</div></div>
+</div>
+
+<div class="card">
+  <h2>Quick Actions</h2>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a class="btn" href="{{ url_for('attendance_import') }}">📥 Import Punch File</a>
+    <a class="btn secondary" href="{{ url_for('employee_new') }}">+ New Employee</a>
+    <a class="btn secondary" href="{{ url_for('loans') }}">+ New Loan/Advance</a>
+    <a class="btn secondary" href="{{ url_for('payroll') }}">💰 Generate Payroll</a>
+  </div>
+</div>
+
+{% if stats.recent_payroll %}
+<div class="card">
+  <h2>Last Payroll Run</h2>
+  <p>{{ stats.recent_payroll['month'] }}/{{ stats.recent_payroll['year'] }} — generated {{ stats.recent_payroll['generated_at'] }}</p>
+  <a class="btn small" href="{{ url_for('payroll_detail', run_id=stats.recent_payroll['id']) }}">View</a>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

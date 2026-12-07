@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Payroll — {{ run['month'] }}/{{ run['year'] }}</h1>
+<div class="toolbar">
+  <div class="muted">Total Net Payout: <strong>Rs {{ "%.0f"|format(total_net) }}</strong></div>
+  <a class="btn" href="{{ url_for('payroll_export', run_id=run['id']) }}">⬇️ Export Excel</a>
+</div>
+
+<div class="card">
+  <table>
+    <tr>
+      <th>Emp Code</th><th>Name</th><th>Basic</th><th>Work Days</th><th>Present</th><th>Absent</th>
+      <th>Absent Ded.</th><th>Loan Ded.</th><th>Bonus</th><th>Other Ded.</th><th>Net Salary</th><th></th>
+    </tr>
+    {% for i in items %}
+    <tr>
+      <td>{{ i['emp_code'] }}</td>
+      <td>{{ i['name'] }}</td>
+      <td>{{ "%.0f"|format(i['basic_salary']) }}</td>
+      <td>{{ i['working_days'] }}</td>
+      <td>{{ i['present_days'] }}</td>
+      <td>{{ i['absent_days'] }}</td>
+      <td>{{ "%.0f"|format(i['absent_deduction']) }}</td>
+      <td>{{ "%.0f"|format(i['loan_deduction']) }}</td>
+      <td>{{ "%.0f"|format(i['bonus']) }}</td>
+      <td>{{ "%.0f"|format(i['other_deduction']) }}</td>
+      <td><strong>{{ "%.0f"|format(i['net_salary']) }}</strong></td>
+      <td>
+        <form method="POST" action="{{ url_for('payroll_item_update', run_id=run['id'], item_id=i['id']) }}" style="display:flex;gap:4px;">
+          <input type="number" name="bonus" placeholder="Bonus" value="{{ i['bonus'] }}" style="width:70px;">
+          <input type="number" name="other_deduction" placeholder="Ded." value="{{ i['other_deduction'] }}" style="width:70px;">
+          <button class="btn small secondary" type="submit">Save</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+<a class="link" href="{{ url_for('payroll') }}">&larr; Back to Payroll</a>
+{% endblock %}
